@@ -1,29 +1,44 @@
 import streamlit as st
 from utils import extract_text_from_pdf
 
-st.set_page_config(page_title="AI Legal Contract Analyzer")
+# Page settings
+st.set_page_config(
+    page_title="AI Legal Contract Analyzer",
+    page_icon="📄"
+)
 
+# Title
 st.title("📄 AI Legal Contract Analyzer")
+st.write("Upload your legal contract and extract its text for analysis.")
 
-st.write("Upload a legal contract PDF and extract its text.")
-
+# Upload PDF
 uploaded_file = st.file_uploader(
-    "Upload Contract PDF",
+    "Choose a Contract PDF",
     type=["pdf"]
 )
 
+# Analyze Button
 if uploaded_file is not None:
 
     if st.button("Analyze Contract"):
 
-        extracted_text = extract_text_from_pdf(uploaded_file)
+        with st.spinner("Reading the contract..."):
 
-        st.success("Text extracted successfully!")
+            extracted_text = extract_text_from_pdf(uploaded_file)
 
-        st.subheader("Extracted Text")
+        if extracted_text.strip():
 
-        st.text_area(
-            "Contract Content",
-            extracted_text,
-            height=400
-        )
+            st.success("Contract text extracted successfully!")
+
+            st.write(f"**Total Characters:** {len(extracted_text)}")
+
+            st.subheader("Extracted Contract")
+
+            st.text_area(
+                "Contract Content",
+                extracted_text,
+                height=400
+            )
+
+        else:
+            st.error("No readable text was found in the uploaded PDF.")
